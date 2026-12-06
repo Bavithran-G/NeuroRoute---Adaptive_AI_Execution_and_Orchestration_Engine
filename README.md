@@ -2,121 +2,282 @@
 
 > Don't just route intelligence. Design, execute and optimise how intelligence works.
 
-NeuroRoute takes a natural-language computational request. It then:
+## Overview
 
-1. interprets the request into a schema-validated task representation;
-2. discovers which capabilities are actually available;
-3. composes **2–3 genuinely different execution strategies**, each a typed DAG of nodes;
-4. compares them on quality, cost, latency, tokens, privacy, validation depth and complexity, and recommends one with reasons;
-5. runs only after you **explicitly approve** a strategy;
-6. executes the approved graph on a **real backend engine** (dependency ordering, parallel branches, conditional routing, retries, timeouts, cancel, pause and resume);
-7. validates intermediate results and **adapts**: it swaps in fallback components or **replans** the graph, recording every change;
-8. records **measured telemetry** (durations and tokens per node, cost on a stated basis);
-9. explains the result: why this strategy, why each component, why nodes failed, why it replanned, and what limitations apply.
+NeuroRoute is an adaptive intelligence orchestration engine that analyses computational requests, explores different execution strategies, compares their trade-offs and executes the selected strategy through an intelligent workflow engine.
 
-The UI follows the specified dark violet identity: a React Flow graph, a live monitor driven by SSE, results, analytics and a registry.
+Instead of directly assigning a request to a single AI model or processing pipeline, NeuroRoute evaluates multiple possible approaches and helps users make an informed execution decision.
 
----
+Every strategy is represented as a Directed Acyclic Graph (DAG), allowing the system to coordinate different models, tools and processing components through a structured execution pipeline.
 
-## Quick start
+The platform focuses on making AI execution **adaptive, measurable, explainable and user-controlled.**
 
-Requirements: Python ≥ 3.10 and Node ≥ 18.
+## Core Workflow
 
-```bash
-./run.sh                 # installs deps, builds the UI once, serves everything at http://127.0.0.1:8000
+NeuroRoute follows a structured execution lifecycle:
+
+1. **Request Understanding** – Analyses the user's natural-language request and converts it into a structured task representation.
+2. **Capability Discovery** – Identifies the available models, tools, processing components and execution capabilities.
+3. **Strategy Generation** – Composes 2–3 distinct execution strategies based on the request and available capabilities.
+4. **Strategy Comparison** – Evaluates strategies across quality, cost, latency, token consumption, privacy, validation depth and complexity.
+5. **User Approval** – Presents the strategies for inspection and requires explicit user approval before execution.
+6. **Adaptive Execution** – Executes the approved DAG through a real orchestration engine with dependency management, parallel processing, retries and conditional routing.
+7. **Dynamic Replanning** – Detects failures or validation issues and adapts execution by switching components or restructuring the workflow.
+8. **Telemetry & Explainability** – Records execution metrics and explains the decisions, component selections, failures and adaptations.
+
+## Key Features
+
+### Intelligent Strategy Generation
+
+- Generates multiple execution approaches for a single request.
+- Represents each strategy as a structured DAG.
+- Selects components according to task requirements and available capabilities.
+
+### Strategy Comparison
+
+- Compares execution strategies using multiple evaluation dimensions.
+- Displays quality, cost, latency, tokens, privacy and complexity.
+- Provides recommendations with supporting explanations.
+
+### Adaptive Execution Engine
+
+- Dependency-aware task execution.
+- Parallel execution of independent branches.
+- Conditional routing and fallback mechanisms.
+- Retry and timeout handling.
+- Pause, resume and cancellation support.
+- Dynamic workflow replanning.
+
+### Multi-Provider AI Integration
+
+Supports integration with multiple AI providers:
+
+- Google Gemini
+- Groq
+- Cloudflare Workers AI
+- Anthropic
+- OpenAI-compatible APIs
+- Local Ollama models
+
+Provider availability and connectivity can be tested through the Model & Capability Registry.
+
+### Explainability & Validation
+
+- Intermediate result validation.
+- Evidence and agreement checks.
+- Component-level execution traces.
+- Failure analysis and replanning explanations.
+- Clear distinction between deterministic and LLM-generated outputs.
+
+### Execution Analytics
+
+- Node-level execution duration.
+- Token consumption tracking.
+- Configured cost estimation.
+- Execution history and telemetry.
+- Strategy-level performance analysis.
+
+### Multi-User Authentication
+
+- User registration and login.
+- PBKDF2-HMAC-SHA256 password hashing.
+- HTTP-only session cookies and Bearer token authentication.
+- User-specific data isolation.
+- Independent ephemeral demo sessions.
+
+## Execution Modes
+
+NeuroRoute supports two execution modes.
+
+**1. Deterministic Mode**
+
+Works without external AI API credentials using local computational components.
+
+Includes:
+
+- PDF text extraction.
+- Document segmentation and chunking.
+- TF-IDF and BM25 retrieval.
+- Hybrid information retrieval.
+- Classification and aspect analysis.
+- TextRank summarisation.
+- Evidence validation.
+- Statistical analysis using Pandas and NumPy.
+- AST-whitelisted mathematical evaluation.
+
+**2. LLM Mode**
+
+Integrates external and local language models for tasks requiring generative intelligence and model-based processing.
+
+Provider credentials are configured through environment variables. Provider failures and rate limits can trigger fallback mechanisms where compatible alternatives are available.
+
+## Technology Stack
+
+| Layer                  | Technologies                                                        |
+| ---------------------- | ------------------------------------------------------------------- |
+| Frontend               | React, TypeScript, Vite                                             |
+| UI & Styling           | Tailwind CSS                                                        |
+| Workflow Visualization | React Flow                                                          |
+| State Management       | Zustand                                                             |
+| Analytics              | Recharts                                                            |
+| Backend                | Python, FastAPI                                                     |
+| Database               | SQLite, SQLAlchemy                                                  |
+| Validation             | Pydantic                                                            |
+| AI Integration         | Gemini, Groq, Cloudflare, Anthropic, OpenAI-compatible APIs, Ollama |
+| Document Processing    | pypdf, PDFium                                                       |
+| Data Processing        | Pandas, NumPy, Scikit-learn                                         |
+| Testing                | Pytest, Vitest, Playwright                                          |
+
+## Project Structure
+
+```text
+NeuroRoute/
+│
+├── backend/
+│   ├── app/
+│   │   ├── api/              # API routes and serializers
+│   │   ├── core/             # Configuration and settings
+│   │   ├── database/         # Database configuration
+│   │   ├── models/           # Database models
+│   │   ├── schemas/          # Pydantic schemas
+│   │   └── services/
+│   │       ├── intelligence/ # Request analysis and strategy generation
+│   │       ├── capabilities/ # Capability and component registry
+│   │       ├── providers/    # AI provider integrations
+│   │       ├── orchestration/# DAG validation and execution engine
+│   │       ├── processing/   # Document and text processing
+│   │       └── telemetry/    # Execution analytics
+│   │
+│   ├── tests/
+│   └── scripts/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── store/
+│   └── dist/
+│
+├── docs/
+│   ├── architecture.md
+│   ├── api.md
+│   ├── implementation-checklist.md
+│   └── demo-guide.md
+│
+├── .env.example
+├── run.sh
+├── dev.sh
+└── README.md
 ```
 
-The repository already contains a pre-built UI in `frontend/dist`. If you skip `npm` entirely, this works too:
+## Getting Started
+
+### Requirements
+
+- Python 3.10+
+- Node.js 18+
+
+### Run the Application
 
 ```bash
-pip install -r backend/requirements.txt
-cd backend && python -m uvicorn app.main:app --port 8000
+./run.sh
 ```
 
-Development mode (API reload plus Vite dev server on :5173):
+This installs the required dependencies, builds the frontend and starts the application.
+
+Access the platform at:
+
+```text
+http://127.0.0.1:8000
+```
+
+### Development Mode
 
 ```bash
 pip install -r backend/requirements-dev.txt
-(cd frontend && npm install)
+
+cd frontend
+npm install
+cd ..
+
 ./dev.sh
 ```
 
-### Demo in 60 seconds
-1. On **Overview**, click **Load the demo request**. It pre-fills the research-paper analysis with the bundled sample PDF.
-2. Click **Submit request**. You'll see the request-understanding screen; click **Generate strategies**.
-3. Compare the three strategies, then click **Inspect & select** on one.
-4. Optionally tick **Controlled failure tests**, then click **Approve & Execute Strategy**.
-5. Watch the monitor. **Replay recorded events** re-plays the persisted event log at a readable pace.
-6. Click **View results** to see the report, validation, trace and explainability.
+### Configure AI Providers
 
-See [`docs/demo-guide.md`](docs/demo-guide.md) for the full script.
-
-## Deterministic mode vs. LLM mode
-
-Without configured API keys, NeuroRoute runs in **deterministic mode**, where every node is real local computation:
-
-- PDF extraction with pypdf, with PDFium as the fallback;
-- heading segmentation and sentence chunking;
-- TF-IDF, BM25 and hybrid retrieval;
-- cue-lexicon classification and extractive aspect analysis;
-- TextRank summarisation;
-- evidence validation and agreement checks;
-- pandas/numpy statistics with independent recomputation;
-- an AST-whitelisted calculator with exact rational verification.
-
-Results are labelled as non-LLM output everywhere: report provenance, trace badges, explainability and the sidebar.
-
-To enable real language models (including free-tier APIs), copy `.env.example` to `.env` and set keys for any of:
-- **Google Gemini** (`NEURO_GEMINI_API_KEY`, models: `gemini-2.5-flash`, `gemini-2.0-flash`)
-- **Groq** (`NEURO_GROQ_API_KEY`, models: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`)
-- **Cloudflare Workers AI** (`NEURO_CLOUDFLARE_ACCOUNT_ID` + `NEURO_CLOUDFLARE_API_TOKEN`, models: `@cf/meta/llama-3.1-8b-instruct`, `@cf/meta/llama-3.3-70b-instruct-fp8-fast`)
-- **Anthropic** (`NEURO_ANTHROPIC_API_KEY`), **OpenAI-compatible** (`NEURO_OPENAI_API_KEY`), or **Local Ollama** (`NEURO_OLLAMA_HOST`)
-
-You can test live provider connectivity directly from the **Model & Capability Registry** page (`POST /api/providers/{provider}/test`). Provider errors and rate limits fall back cleanly to other available providers or deterministic components.
-Costs are computed only from prices you configure; nothing is guessed.
-
-## Multi-User Authentication & Data Isolation
-
-- **Registration & Login**: New users register via `/api/auth/register` (PBKDF2-HMAC-SHA256 password hashing) and authenticate via `/api/auth/login` using HTTP-only session cookies and Bearer tokens.
-- **Strict Isolation**: All requests, strategies, executions, events, uploaded files, and analytics are scoped to the authenticated `user_id`. Demo sessions (`/api/auth/demo`) create isolated ephemeral demo accounts labeled `DEMO` in the UI.
-
-## Tests
+Copy the environment template:
 
 ```bash
-cd backend && python -m pytest -q          # 33 tests: intelligence, engine, adaptive behaviour, API, analytics
-cd frontend && npm test                    # 7 tests: layout, graph rendering, request flow, comparison, results, analytics
-cd backend && python scripts/smoke.py      # in-process end-to-end run of all strategies
-python backend/scripts/e2e_browser.py      # Playwright browser journey against a running server (needs playwright + chromium)
+cp .env.example .env
 ```
 
-## Project layout
+Add the required provider credentials to enable external or local LLM integrations.
 
-```text
-backend/app/
-  api/                 routes (FastAPI) + serialisers
-  core/config.py       env-driven settings (credentials never leave the backend)
-  database/, models/   SQLAlchemy (SQLite), normalised entities
-  schemas/             Pydantic schemas for interpretations, strategy graphs, API bodies
-  services/
-    intelligence/      request_understanding, task_classifier, strategy_generator, strategy_comparator,
-                       model_selector, adaptive_replanner, confidence_evaluator, validation_engine, explainability
-    capabilities/      capability + component registry with real availability checks
-    providers/         LLM adapters (Anthropic / OpenAI-compatible / Ollama) + structured-output validation
-    orchestration/     graph validation, runtime graph, execution engine, operators (node implementations)
-    processing/        text + document primitives (TF-IDF, BM25, TextRank, extraction)
-    telemetry/         analytics from persisted records
-    workflow.py        persistence-aware coordination
-  tests/, scripts/     pytest suite, smoke run, browser E2E, sample generator
-frontend/src/          React + TS + Vite + Tailwind + React Flow + Recharts + Zustand
-docs/                  architecture, API, implementation checklist, demo guide
+API credentials remain on the backend and are not exposed to the frontend.
+
+## Demo
+
+NeuroRoute includes a bundled sample research paper and a preconfigured demonstration workflow.
+
+1. Open the Overview page.
+2. Select **Load the demo request**.
+3. Submit the research-paper analysis request.
+4. Generate and compare the available strategies.
+5. Inspect the recommended strategy.
+6. Approve and execute the selected workflow.
+7. Monitor the execution graph and live events.
+8. Explore the final results, validation, execution trace and explainability report.
+
+Controlled failure scenarios are also available to demonstrate fallback mechanisms and adaptive replanning.
+
+Refer to [docs/demo-guide.md](docs/demo-guide.md) for the complete demonstration script.
+
+## Testing & Verification
+
+Backend tests:
+
+```bash
+cd backend
+python -m pytest -q
 ```
 
-## Known limitations
-- **Authentication is not implemented.** The app runs as a single local user, and all data is scoped to that user in the data model.
-- **LLM adapters are unverified.** They are implemented, but no live call was made during the build (no credentials available).
-- **Open-ended generation needs an LLM.** Without one, it produces a clearly labelled deterministic outline, not prose.
-- **Strategy generation is policy-driven composition, not LLM-generated.** Graphs adapt to the request's aspects, inputs, output format, constraints and available components (see `docs/architecture.md`).
-- **The pre-execution quality and reliability figures are structural heuristics**, labelled as such. Durations and tokens after execution are measured.
-- **Interrupted executions can't be resumed.** Execution state lives in memory, so a run interrupted by a server restart is marked failed on startup.
-- **No web research.** The capability is shown as unavailable, and research requests need attached documents.
-- **The bundled sample paper and CSV are synthetic.** They were written for this demo and are labelled as such in the UI.
+Frontend tests:
+
+```bash
+cd frontend
+npm test
+```
+
+Frontend production build:
+
+```bash
+npm run build
+```
+
+End-to-end smoke test:
+
+```bash
+cd backend
+python scripts/smoke.py
+```
+
+Browser automation:
+
+```bash
+python backend/scripts/e2e_browser.py
+```
+
+## Design Philosophy
+
+NeuroRoute is built around three principles:
+
+- **User Control:** Execution strategies are presented for approval before execution.
+- **Adaptability:** Workflows can respond to failures and changing execution conditions.
+- **Transparency:** Every decision, execution step and adaptation can be inspected.
+
+The objective is not simply to execute an AI request, but to understand how it can be executed, evaluate the available approaches and continuously improve the execution process.
+
+---
+
+**NeuroRoute — Intelligence, Orchestrated.**
